@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif: Persamaan & Fungsi Kuadrat (40 Soal)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CSS & JS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Header Navigation -->
+    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 text-white font-black px-2.5 py-1 rounded-lg text-lg">40</div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight">Kuis Persamaan & Fungsi Kuadrat</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">40 Soal Interaktif • Navigasi & Penyimpanan Otomatis</p>
+                </div>
+            </div>
+
+            <!-- Header Action Controls -->
+            <div class="flex items-center space-x-3">
+                <div class="text-right hidden md:block">
+                    <span class="text-xs text-slate-400 block">Progres Terjawab</span>
+                    <span id="header-progress-text" class="text-sm font-bold text-indigo-400">0 / 40</span>
+                </div>
+                <button onclick="confirmResetQuiz()" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 text-xs px-3 py-1.5 rounded-lg transition font-medium flex items-center space-x-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>Reset Kuis</span>
+                </button>
+            </div>
+        </div>
+        <!-- Global Progress Bar -->
+        <div class="w-full bg-slate-800 h-1.5">
+            <div id="global-progress-bar" class="bg-indigo-500 h-1.5 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Question Display Card (LG: 8 Cols) -->
+        <section class="lg:col-span-8 flex flex-col space-y-4">
+            
+            <!-- Category & Question Number Banner -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 flex flex-col justify-between flex-1">
+                <div>
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 flex-wrap gap-2">
+                        <div class="flex items-center space-x-2">
+                            <span id="q-number-badge" class="bg-indigo-100 text-indigo-700 font-bold text-xs px-3 py-1 rounded-full uppercase">Soal 1 dari 40</span>
+                            <span id="q-category-badge" class="bg-slate-100 text-slate-600 text-xs font-semibold px-2.5 py-1 rounded-md">Kategori</span>
+                        </div>
+                        <button id="flag-btn" onclick="toggleFlagCurrentQuestion()" class="text-xs font-semibold px-3 py-1 rounded-lg border transition flex items-center space-x-1.5 border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                            <span id="flag-btn-text">Tandai Ragu-ragu</span>
+                        </button>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div id="question-text" class="text-slate-900 font-semibold text-base sm:text-lg mb-6 leading-relaxed">
+                        Loading soal...
+                    </div>
+
+                    <!-- Multiple Choice Options -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Javascript will render 4 options here -->
+                    </div>
+
+                    <!-- Instant Feedback Rationale Box -->
+                    <div id="feedback-box" class="hidden mt-6 p-4 rounded-xl border text-sm space-y-2">
+                        <!-- Dynamic feedback text -->
+                    </div>
+                </div>
+
+                <!-- Bottom Navigation Buttons -->
+                <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <button id="prev-btn" onclick="navigateQuestion(-1)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        <span>Sebelumnya</span>
+                    </button>
+
+                    <div class="text-xs font-medium text-slate-500">
+                        <span id="current-index-label">1</span> / 40
+                    </div>
+
+                    <button id="next-btn" onclick="navigateQuestion(1)" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1">
+                        <span>Selanjutnya</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Navigation Grid & Statistics (LG: 4 Cols) -->
+        <section class="lg:col-span-4 flex flex-col space-y-4">
+            
+            <!-- Statistics Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <h3 class="font-bold text-slate-900 text-sm mb-3 flex items-center justify-between">
+                    <span>Ringkasan Skor & Performa</span>
+                    <span id="score-percentage" class="text-xs font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">0%</span>
+                </h3>
+                
+                <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                    <div class="bg-emerald-50 border border-emerald-100 p-2.5 rounded-xl">
+                        <span class="block text-slate-400 text-[10px] uppercase font-bold">Benar</span>
+                        <span id="stat-correct" class="font-bold text-emerald-600 text-base">0</span>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-100 p-2.5 rounded-xl">
+                        <span class="block text-slate-400 text-[10px] uppercase font-bold">Salah</span>
+                        <span id="stat-incorrect" class="font-bold text-rose-600 text-base">0</span>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl">
+                        <span class="block text-slate-400 text-[10px] uppercase font-bold">Sisa</span>
+                        <span id="stat-unanswered" class="font-bold text-slate-600 text-base">40</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Navigation Grid Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-slate-900 text-sm">Navigasi Soal (1-40)</h3>
+                    <select id="grid-filter" onchange="renderGrid()" class="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-slate-50 font-medium text-slate-600">
+                        <option value="all">Semua Soal</option>
+                        <option value="unanswered">Belum Dijawab</option>
+                        <option value="flagged">Ragu-ragu</option>
+                    </select>
+                </div>
+
+                <!-- Legend Indicator -->
+                <div class="flex flex-wrap gap-2 text-[11px] text-slate-500 mb-4 pb-3 border-b border-slate-100">
+                    <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> <span>Benar</span></span>
+                    <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> <span>Salah</span></span>
+                    <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> <span>Ragu</span></span>
+                    <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span> <span>Belum</span></span>
+                </div>
+
+                <!-- 40 Buttons Grid -->
+                <div id="nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 overflow-y-auto max-h-72 custom-scrollbar p-1">
+                    <!-- Javascript will render 40 grid buttons -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-4 border-t border-slate-800 text-center text-xs mt-6">
+        <p>© 2026 Kuis Interaktif Matematika • Persamaan & Fungsi Kuadrat</p>
+    </footer>
+
+    <!-- JavaScript Quiz Engine -->
+    <script>
+        // Render KaTeX Math Expressions
+        function renderMath() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Database of 40 Questions with Completely Randomized Answer Keys
+        const quizQuestions = [
+            {
+                id: 1,
+                category: "Pemfaktoran",
+                question: "Jika $x_1$ dan $x_2$ adalah akar-akar dari persamaan kuadrat $x^2 - 9x + 20 = 0$ dengan $x_1 > x_2$, berapakah nilai dari $2x_1 - x_2$ ?",
+                options: ["5", "6", "4", "7"],
+                correct: 1, // B
+                explanation: "Pemfaktoran: $x^2 - 9x + 20 = (x - 5)(x - 4) = 0$. Maka $x_1 = 5$ dan $x_2 = 4$ (karena $x_1 > x_2$). Sehingga $2x_1 - x_2 = 2(5) - 4 = 10 - 4 = 6$."
+            },
+            {
+                id: 2,
+                category: "Pemfaktoran",
+                question: "Himpunan penyelesaian dari persamaan kuadrat $2x^2 + 5x - 3 = 0$ adalah...",
+                options: ["$\\{3, -\\frac{1}{2}\\}$", "$\\{-3, -\\frac{1}{2}\\}$", "$\\{3, \\frac{1}{2}\\}$", "$\\{-3, \\frac{1}{2}\\}$"],
+                correct: 3, // D
+                explanation: "Pemfaktoran: $2x^2 + 5x - 3 = (2x - 1)(x + 3) = 0$. Maka $2x - 1 = 0 \\implies x = \\frac{1}{2}$ atau $x + 3 = 0 \\implies x = -3$. HP = $\\{-3, \\frac{1}{2}\\}$."
+            },
+            {
+                id: 3,
+                category: "Pemfaktoran",
+                question: "Akar-akar dari persamaan kuadrat $3x^2 - 12x = 0$ adalah...",
+                options: ["$\\{0, 4\\}$", "$\\{0, -4\\}$", "$\\{3, 4\\}$", "$\\{0, 12\\}$"],
+                correct: 0, // A
+                explanation: "Faktorkan $3x$: $3x(x - 4) = 0$. Diperoleh $3x = 0 \\implies x = 0$ atau $x - 4 = 0 \\implies x = 4$."
+            },
+            {
+                id: 4,
+                category: "Pemfaktoran",
+                question: "Penyelesaian dari $x^2 - 16 = 0$ adalah...",
+                options: ["$\\{16\\}$", "$\\{4\\}$", "$\\{-4, 4\\}$", "$\\{-16, 16\\}$"],
+                correct: 2, // C
+                explanation: "Bentuk selisih kuadrat $a^2 - b^2 = (a-b)(a+b)$. Maka $x^2 - 16 = (x - 4)(x + 4) = 0 \\implies x = 4$ atau $x = -4$."
+            },
+            {
+                id: 5,
+                category: "Akar Persamaan",
+                question: "Jika salah satu akar dari $x^2 + kx - 15 = 0$ adalah $x = 3$, maka nilai $k$ adalah...",
+                options: ["2", "-2", "3", "-3"],
+                correct: 0, // A
+                explanation: "Substitusi $x = 3$ ke persamaan: $(3)^2 + k(3) - 15 = 0 \\implies 9 + 3k - 15 = 0 \\implies 3k - 6 = 0 \\implies k = 2$."
+            },
+            {
+                id: 6,
+                category: "Kuadrat Sempurna",
+                question: "Dengan melengkapkan kuadrat sempurna, bentuk $x^2 - 6x + 5 = 0$ dapat diubah menjadi...",
+                options: ["$(x - 3)^2 = 14$", "$(x - 3)^2 = 4$", "$(x + 3)^2 = 4$", "$(x - 6)^2 = 5$"],
+                correct: 1, // B
+                explanation: "$x^2 - 6x = -5 \\implies (x - 3)^2 - 9 = -5 \\implies (x - 3)^2 = 4$."
+            },
+            {
+                id: 7,
+                category: "Diskriminan",
+                question: "Nilai diskriminan ($D$) dari persamaan kuadrat $2x^2 - 4x + 3 = 0$ adalah...",
+                options: ["8", "40", "-40", "-8"],
+                correct: 3, // D
+                explanation: "$D = b^2 - 4ac = (-4)^2 - 4(2)(3) = 16 - 24 = -8$."
+            },
+            {
+                id: 8,
+                category: "Diskriminan",
+                question: "Agar persamaan kuadrat $x^2 + 6x + m = 0$ memiliki akar kembar/real sama, maka nilai $m$ harus...",
+                options: ["6", "12", "9", "36"],
+                correct: 2, // C
+                explanation: "Akar kembar syaratnya $D = 0$. $b^2 - 4ac = 0 \\implies (6)^2 - 4(1)(m) = 0 \\implies 36 - 4m = 0 \\implies m = 9$."
+            },
+            {
+                id: 9,
+                category: "Sifat Akar",
+                question: "Manakah di antara persamaan kuadrat berikut yang memotong sumbu-X di dua titik berbeda?",
+                options: ["$x^2 - 3x - 4 = 0$", "$x^2 + 2x + 5 = 0$", "$x^2 - 4x + 4 = 0$", "$2x^2 + x + 2 = 0$"],
+                correct: 0, // A
+                explanation: "Memotong sumbu-X di 2 titik berbeda syaratnya $D > 0$. Pada $x^2 - 3x - 4 = 0$, $D = (-3)^2 - 4(1)(-4) = 9 + 16 = 25 > 0$."
+            },
+            {
+                id: 10,
+                category: "Diskriminan",
+                question: "Jika diskriminan dari $x^2 - bx + 9 = 0$ adalah 0 dan $b > 0$, maka nilai $b$ adalah...",
+                options: ["3", "6", "9", "36"],
+                correct: 1, // B
+                explanation: "$D = (-b)^2 - 4(1)(9) = 0 \\implies b^2 - 36 = 0 \\implies b^2 = 36$. Karena $b > 0$, maka $b = 6$."
+            },
+            {
+                id: 11,
+                category: "Diskriminan",
+                question: "Persamaan kuadrat $3x^2 - 2x + c = 0$ tidak memiliki akar real. Batas nilai $c$ yang memenuhi adalah...",
+                options: ["$c < \\frac{1}{3}$", "$c > 3$", "$c > \\frac{1}{3}$", "$c < 3$"],
+                correct: 2, // C
+                explanation: "Tidak memiliki akar real jika $D < 0$. $b^2 - 4ac < 0 \\implies (-2)^2 - 4(3)(c) < 0 \\implies 4 - 12c < 0 \\implies 12c > 4 \\implies c > \\frac{1}{3}$."
+            },
+            {
+                id: 12,
+                category: "Definit",
+                question: "Diketahui $f(x) = ax^2 + bx + c$. Jika $a > 0$ dan $D < 0$, maka grafik fungsi kuadrat tersebut...",
+                options: [
+                    "Selalu berada di bawah sumbu-X (Definit Negatif)",
+                    "Menyinggung sumbu-X di satu titik",
+                    "Memotong sumbu-X di dua titik",
+                    "Selalu berada di atas sumbu-X (Definit Positif)"
+                ],
+                correct: 3, // D
+                explanation: "$a > 0$ artinya kurva terbuka ke atas, dan $D < 0$ artinya kurva tidak menyentuh sumbu-X sama sekali. Sehingga kurva selalu di atas sumbu-X (Definit Positif)."
+            },
+            {
+                id: 13,
+                category: "Sumbu Simetri",
+                question: "Persamaan sumbu simetri dari grafik fungsi kuadrat $f(x) = 3x^2 - 12x + 7$ adalah...",
+                options: ["$x = -2$", "$x = 2$", "$x = 4$", "$x = -4$"],
+                correct: 1, // B
+                explanation: "Rumus sumbu simetri: $x = -\\frac{b}{2a} = -\\frac{-12}{2(3)} = \\frac{12}{6} = 2$."
+            },
+            {
+                id: 14,
+                category: "Titik Puncak",
+                question: "Koordinat titik puncak dari kurva parabola $f(x) = x^2 - 4x - 5$ adalah...",
+                options: ["$(2, -9)$", "$(-2, -9)$", "$(2, 9)$", "$(-2, 7)$"],
+                correct: 0, // A
+                explanation: "$x_p = -\\frac{-4}{2(1)} = 2$. $y_p = f(2) = (2)^2 - 4(2) - 5 = 4 - 8 - 5 = -9$. Koordinat puncak = $(2, -9)$."
+            },
+            {
+                id: 15,
+                category: "Nilai Ekstrem",
+                question: "Nilai maksimum dari fungsi kuadrat $f(x) = -2x^2 + 8x + 1$ adalah...",
+                options: ["8", "7", "10", "9"],
+                correct: 3, // D
+                explanation: "$a = -2 < 0$ (terbuka ke bawah, ada nilai maks). $x_p = -\\frac{8}{2(-2)} = 2$. Nilai maks $y_p = -2(2)^2 + 8(2) + 1 = -8 + 16 + 1 = 9$."
+            },
+            {
+                id: 16,
+                category: "Grafik Fungsi",
+                question: "Grafik fungsi kuadrat $f(x) = x^2 - 6x + 8$ memotong sumbu-Y di titik...",
+                options: ["$(8, 0)$", "$(0, -8)$", "$(0, 8)$", "$(2, 4)$"],
+                correct: 2, // C
+                explanation: "Potong sumbu-Y terjadi saat $x = 0$. $f(0) = (0)^2 - 6(0) + 8 = 8$. Titik potong = $(0, 8)$."
+            },
+            {
+                id: 17,
+                category: "Analisis Grafik",
+                question: "Jika parabola $f(x) = ax^2 + bx + c$ terbuka ke bawah dan memotong sumbu-Y positif, maka tanda koefisien $a$ dan $c$ berturut-turut adalah...",
+                options: [
+                    "$a > 0$ dan $c > 0$",
+                    "$a < 0$ dan $c > 0$",
+                    "$a < 0$ dan $c < 0$",
+                    "$a > 0$ dan $c < 0$"
+                ],
+                correct: 1, // B
+                explanation: "Parabola terbuka ke bawah $\\implies a < 0$. Memotong sumbu-Y di atas $y = 0 \\implies c > 0$."
+            },
+            {
+                id: 18,
+                category: "Grafik Fungsi",
+                question: "Koordinat titik potong grafik $f(x) = x^2 - 2x - 3$ dengan sumbu-X adalah...",
+                options: ["$(-1, 0)$ dan $(3, 0)$", "$(1, 0)$ dan $(-3, 0)$", "$(0, -1)$ dan $(0, 3)$", "$(-3, 0)$ dan $(1, 0)$"],
+                correct: 0, // A
+                explanation: "Potong sumbu-X terjadi saat $f(x) = 0 \\implies x^2 - 2x - 3 = (x - 3)(x + 1) = 0 \\implies x = 3$ atau $x = -1$. Titiknya: $(-1, 0)$ dan $(3, 0)$."
+            },
+            {
+                id: 19,
+                category: "Teorema Vieta",
+                question: "Jika $x_1$ dan $x_2$ adalah akar-akar $2x^2 - 6x + 4 = 0$, nilai dari $x_1 + x_2$ dan $x_1 \\cdot x_2$ berturut-turut adalah...",
+                options: ["$-3$ dan $2$", "$6$ dan $4$", "$3$ dan $2$", "$3$ dan $-2$"],
+                correct: 2, // C
+                explanation: "$x_1 + x_2 = -\\frac{b}{a} = -\\frac{-6}{2} = 3$. $x_1 \\cdot x_2 = \\frac{c}{a} = \\frac{4}{2} = 2$."
+            },
+            {
+                id: 20,
+                category: "Teorema Vieta",
+                question: "Jika $x_1$ dan $x_2$ adalah akar-akar dari $x^2 - 5x + 3 = 0$, maka nilai dari $x_1^2 + x_2^2$ adalah...",
+                options: ["22", "25", "31", "19"],
+                correct: 3, // D
+                explanation: "$x_1 + x_2 = 5$, $x_1 \\cdot x_2 = 3$. Identitas aljabar: $x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1x_2 = (5)^2 - 2(3) = 25 - 6 = 19$."
+            },
+            {
+                id: 21,
+                category: "Teorema Vieta",
+                question: "Nilai dari $\\frac{1}{x_1} + \\frac{1}{x_2}$ dari persamaan kuadrat $3x^2 + 9x - 6 = 0$ adalah...",
+                options: ["$-\\frac{3}{2}$", "$\\frac{2}{3}$", "$-\\frac{1}{2}$", "$\\frac{3}{2}$"],
+                correct: 3, // D
+                explanation: "$\\frac{1}{x_1} + \\frac{1}{x_2} = \\frac{x_1 + x_2}{x_1 \\cdot x_2} = -\\frac{b}{c} = -\\frac{9}{-6} = \\frac{3}{2}$."
+            },
+            {
+                id: 22,
+                category: "Menyusun Persamaan",
+                question: "Persamaan kuadrat baru yang akar-akarnya 3 dan -5 adalah...",
+                options: ["$x^2 + 2x - 15 = 0$", "$x^2 - 2x - 15 = 0$", "$x^2 + 8x - 15 = 0$", "$x^2 - 8x + 15 = 0$"],
+                correct: 0, // A
+                explanation: "Gunakan $(x - x_1)(x - x_2) = 0 \\implies (x - 3)(x - (-5)) = (x - 3)(x + 5) = x^2 + 2x - 15 = 0$."
+            },
+            {
+                id: 23,
+                category: "Menyusun Persamaan",
+                question: "Diketahui $x_1$ dan $x_2$ adalah akar dari $x^2 - 4x + 1 = 0$. Persamaan kuadrat baru yang akar-akarnya $2x_1$ dan $2x_2$ adalah...",
+                options: ["$x^2 - 8x + 2 = 0$", "$x^2 - 8x + 4 = 0$", "$x^2 - 4x + 4 = 0$", "$x^2 - 2x + 1 = 0$"],
+                correct: 1, // B
+                explanation: "Misal $y = 2x \\implies x = \\frac{y}{2}$. Substitusi: $\\left(\\frac{y}{2}\\right)^2 - 4\\left(\\frac{y}{2}\\right) + 1 = 0 \\implies \\frac{y^2}{4} - 2y + 1 = 0 \\implies y^2 - 8y + 4 = 0$."
+            },
+            {
+                id: 24,
+                category: "Teorema Vieta",
+                question: "Jika selisih akar-akar persamaan $x^2 - px + 12 = 0$ adalah 1 dan $p > 0$, maka nilai $p$ adalah...",
+                options: ["8", "9", "7", "13"],
+                correct: 2, // C
+                explanation: "$|x_1 - x_2| = \\frac{\\sqrt{D}}{|a|} = 1 \\implies \\sqrt{p^2 - 4(1)(12)} = 1 \\implies p^2 - 48 = 1 \\implies p^2 = 49 \\implies p = 7$."
+            },
+            {
+                id: 25,
+                category: "Aplikasi Nyata",
+                question: "Sebuah benda dilempar ke atas dengan persamaan tinggi $h(t) = 30t - 5t^2$ (meter, $t$ detik). Tinggi maksimum yang dicapai benda adalah...",
+                options: ["30 meter", "90 meter", "45 meter", "60 meter"],
+                correct: 2, // C
+                explanation: "$t_{puncak} = -\\frac{30}{2(-5)} = 3$ detik. Tinggi maksimum = $h(3) = 30(3) - 5(3)^2 = 90 - 45 = 45$ meter."
+            },
+            {
+                id: 26,
+                category: "Aplikasi Cerita",
+                question: "Jumlah dua buah bilangan cacah adalah 16, sedangkan hasil kali kedua bilangan tersebut adalah 63. Kedua bilangan tersebut adalah...",
+                options: ["6 dan 10", "7 dan 9", "5 dan 11", "8 dan 8"],
+                correct: 1, // B
+                explanation: "Misal bilangan itu $x$ dan $16 - x$. Dikalikan: $x(16 - x) = 63 \\implies x^2 - 16x + 63 = 0 \\implies (x - 7)(x - 9) = 0$. Bilangan tersebut 7 dan 9."
+            },
+            {
+                id: 27,
+                category: "Aplikasi Nyata",
+                question: "Suatu kawat sepanjang 60 cm dibentuk menjadi sebuah persegi panjang. Luas maksimum persegi panjang tersebut adalah...",
+                options: ["200 cm²", "900 cm²", "150 cm²", "225 cm²"],
+                correct: 3, // D
+                explanation: "Keliling $2(p + l) = 60 \\implies p + l = 30 \\implies l = 30 - p$. Luas $L(p) = p(30 - p) = -p^2 + 30p$. $p_{maks} = -\\frac{30}{2(-1)} = 15$ cm. Luas maks = $15 \\times 15 = 225\\text{ cm}^2$."
+            },
+            {
+                id: 28,
+                category: "Aplikasi Cerita",
+                question: "Hasil kali dua bilangan bulat positif berurutan adalah 156. Persamaan kuadrat yang menyatakan hubungan tersebut jika bilangan pertama adalah $x$ adalah...",
+                options: ["$x^2 + x - 156 = 0$", "$x^2 + 2x - 156 = 0$", "$x^2 - x - 156 = 0$", "$x^2 + x + 156 = 0$"],
+                correct: 0, // A
+                explanation: "Bilangan pertama = $x$, bilangan kedua = $x + 1$. Hasil kali: $x(x + 1) = 156 \\implies x^2 + x - 156 = 0$."
+            },
+            {
+                id: 29,
+                category: "Aplikasi Bisnis",
+                question: "Keuntungan toko dinyatakan dengan $U(x) = -x^2 + 40x - 100$ (ribuan rupiah), $x$ unit barang. Keuntungan maksimum toko tersebut adalah...",
+                options: ["Rp400.000,00", "Rp300.000,00", "Rp200.000,00", "Rp350.000,00"],
+                correct: 1, // B
+                explanation: "$x_{puncak} = -\\frac{40}{2(-1)} = 20$. Keuntungan maks = $U(20) = -(20)^2 + 40(20) - 100 = -400 + 800 - 100 = 300$ ribu rupiah = Rp300.000,00."
+            },
+            {
+                id: 30,
+                category: "Aplikasi Geometri",
+                question: "Sebuah taman berbentuk persegi panjang memiliki keliling 40 m dan luas 96 m². Panjang dan lebar taman berturut-turut adalah...",
+                options: ["14 m dan 6 m", "10 m dan 10 m", "16 m dan 4 m", "12 m dan 8 m"],
+                correct: 3, // D
+                explanation: "$p + l = 20 \\implies l = 20 - p$. Luas = $p(20 - p) = 96 \\implies p^2 - 20p + 96 = 0 \\implies (p - 12)(p - 8) = 0$. Maka $p = 12$ m dan $l = 8$ m."
+            },
+            {
+                id: 31,
+                category: "Pemfaktoran",
+                question: "Hasil kali dua akar persamaan $x^2 - 7x + 12 = 0$ dikurangi jumlah kedua akarnya adalah...",
+                options: ["5", "19", "7", "1"],
+                correct: 0, // A
+                explanation: "Akar-akarnya adalah 3 dan 4. Hasil kali $x_1 x_2 = 12$, jumlah $x_1 + x_2 = 7$. Maka $12 - 7 = 5$."
+            },
+            {
+                id: 32,
+                category: "Akar Persamaan",
+                question: "Jika akar-akar persamaan $x^2 - 5x + 6 = 0$ adalah $p$ dan $q$, berapakah nilai dari $(p - q)^2$ ?",
+                options: ["4", "9", "1", "25"],
+                correct: 2, // C
+                explanation: "Akar-akarnya $p=3$ dan $q=2$. Maka $(p - q)^2 = (3 - 2)^2 = 1^2 = 1$. Atau gunakan $(p+q)^2 - 4pq = 25 - 24 = 1$."
+            },
+            {
+                id: 33,
+                category: "Sifat Akar",
+                question: "Jika persamaan kuadrat $x^2 - 8x + k = 0$ memiliki dua akar real berbeda, maka batas nilai $k$ adalah...",
+                options: ["$k < 16$", "$k > 16$", "$k < -16$", "$k = 16$"],
+                correct: 0, // A
+                explanation: "Dua akar real berbeda syaratnya $D > 0$. $b^2 - 4ac > 0 \\implies (-8)^2 - 4(1)(k) > 0 \\implies 64 - 4k > 0 \\implies 4k < 64 \\implies k < 16$."
+            },
+            {
+                id: 34,
+                category: "Diskriminan",
+                question: "Nilai diskriminan dari $x^2 + 5x + 6 = 0$ adalah...",
+                options: ["0", "-1", "1", "49"],
+                correct: 2, // C
+                explanation: "$D = b^2 - 4ac = 5^2 - 4(1)(6) = 25 - 24 = 1$."
+            },
+            {
+                id: 35,
+                category: "Titik Puncak",
+                question: "Diketahui fungsi kuadrat $f(x) = x^2 + 2x - 8$. Persamaan sumbu simetri dan nilai optimumnya berturut-turut adalah...",
+                options: ["$x = 1$ dan $y = -9$", "$x = -1$ dan $y = -9$", "$x = -1$ dan $y = 9$", "$x = 1$ dan $y = 9$"],
+                correct: 1, // B
+                explanation: "$x_p = -\\frac{2}{2(1)} = -1$. $y_p = (-1)^2 + 2(-1) - 8 = 1 - 2 - 8 = -9$."
+            },
+            {
+                id: 36,
+                category: "Titik Potong Grafik",
+                question: "Parabola $y = x^2 - 4$ memotong sumbu-X di titik $(p, 0)$ dan $(q, 0)$. Jarak antara kedua titik tersebut adalah...",
+                options: ["2 unit", "8 unit", "0 unit", "4 unit"],
+                correct: 3, // D
+                explanation: "$x^2 - 4 = 0 \\implies x = 2$ atau $x = -2$. Titik potongnya $(-2, 0)$ dan $(2, 0)$. Jaraknya $= 2 - (-2) = 4$ unit."
+            },
+            {
+                id: 37,
+                category: "Teorema Vieta",
+                question: "Jika selisih akar-akar $x^2 - px + 12 = 0$ adalah 1 dan $p > 0$, maka nilai $p$ adalah...",
+                options: ["8", "9", "13", "7"],
+                correct: 3, // D
+                explanation: "$|x_1 - x_2| = \\frac{\\sqrt{D}}{|a|} = 1 \\implies \\sqrt{p^2 - 4(1)(12)} = 1 \\implies p^2 - 48 = 1 \\implies p^2 = 49 \\implies p = 7$."
+            },
+            {
+                id: 38,
+                category: "Teorema Vieta",
+                question: "Jika akar-akar $x^2 + 4x + (a - 1) = 0$ adalah $x_1$ dan $x_2$, serta diketahui $x_1 = 3x_2$, maka nilai $a$ adalah...",
+                options: ["3", "5", "4", "-4"],
+                correct: 2, // C
+                explanation: "$x_1 + x_2 = -4 \\implies 3x_2 + x_2 = -4 \\implies 4x_2 = -4 \\implies x_2 = -1, x_1 = -3$. Hasil kali $x_1 x_2 = 3 = a - 1 \\implies a = 4$."
+            },
+            {
+                id: 39,
+                category: "Aplikasi Fisika",
+                question: "Sebuah peluru ditembakkan ke atas dengan rumus tinggi $h(t) = 40t - 5t^2$ meter. Waktu yang dibutuhkan peluru untuk mencapai tinggi maksimum adalah...",
+                options: ["4 detik", "8 detik", "5 detik", "2 detik"],
+                correct: 0, // A
+                explanation: "Waktu puncak $t_p = -\\frac{b}{2a} = -\\frac{40}{2(-5)} = \\frac{40}{10} = 4$ detik."
+            },
+            {
+                id: 40,
+                category: "Aplikasi Geometri",
+                question: "Luas sebuah segitiga siku-siku adalah 24 cm². Jika panjang alasnya $x$ cm dan tingginya $(x + 2)$ cm, maka nilai $x$ adalah...",
+                options: ["8 cm", "6 cm", "4 cm", "12 cm"],
+                correct: 1, // B
+                explanation: "Luas = $\\frac{1}{2} \\times \\text{alas} \\times \\text{tinggi} \\implies \\frac{1}{2} x (x + 2) = 24 \\implies x^2 + 2x = 48 \\implies x^2 + 2x - 48 = 0 \\implies (x + 8)(x - 6) = 0$. Karena panjang positif, $x = 6$ cm."
+            }
+        ];
+
+        // Quiz State Object
+        const STORAGE_KEY = "quiz_persamaan_kuadrat_state_v3";
+
+        let quizState = {
+            currentIndex: 0,
+            answers: new Array(40).fill(null), // stores selected option index (0..3)
+            flags: new Array(40).fill(false)    // true if flagged
+        };
+
+        // Load State from localStorage
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.answers) && parsed.answers.length === 40) {
+                        quizState = parsed;
+                    }
+                }
+            } catch (e) {
+                console.error("Gagal membaca dari localStorage", e);
+            }
+        }
+
+        // Save State to localStorage
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(quizState));
+            } catch (e) {
+                console.error("Gagal menyimpan ke localStorage", e);
+            }
+        }
+
+        // Reset Quiz
+        function confirmResetQuiz() {
+            if (confirm("Apakah Anda yakin ingin mereset seluruh progress kuis ini? Semua jawaban akan dihapus.")) {
+                quizState = {
+                    currentIndex: 0,
+                    answers: new Array(40).fill(null),
+                    flags: new Array(40).fill(false)
+                };
+                saveState();
+                renderAll();
+            }
+        }
+
+        // Render Current Question
+        function renderQuestion() {
+            const idx = quizState.currentIndex;
+            const q = quizQuestions[idx];
+            const userAnswer = quizState.answers[idx];
+            const isFlagged = quizState.flags[idx];
+
+            // Header labels
+            document.getElementById('q-number-badge').innerText = `Soal ${idx + 1} dari 40`;
+            document.getElementById('q-category-badge').innerText = q.category;
+            document.getElementById('question-text').innerHTML = q.question;
+            document.getElementById('current-index-label').innerText = idx + 1;
+
+            // Flag button UI
+            const flagBtn = document.getElementById('flag-btn');
+            const flagText = document.getElementById('flag-btn-text');
+            if (isFlagged) {
+                flagBtn.className = "text-xs font-semibold px-3 py-1 rounded-lg border transition flex items-center space-x-1.5 border-amber-500 bg-amber-500 text-white";
+                flagText.innerText = "Ragu-ragu (Ditandai)";
+            } else {
+                flagBtn.className = "text-xs font-semibold px-3 py-1 rounded-lg border transition flex items-center space-x-1.5 border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100";
+                flagText.innerText = "Tandai Ragu-ragu";
+            }
+
+            // Options container
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const optionPrefixes = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => selectOption(optIdx);
+
+                let baseClass = "w-full text-left p-4 rounded-xl border text-sm font-medium transition flex items-center justify-between space-x-3 ";
+                
+                if (userAnswer === null) {
+                    // Not answered yet
+                    baseClass += "bg-white border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 text-slate-800";
+                } else {
+                    // Answered
+                    if (optIdx === q.correct) {
+                        baseClass += "bg-emerald-50 border-2 border-emerald-500 text-emerald-900 font-bold shadow-sm";
+                    } else if (optIdx === userAnswer) {
+                        baseClass += "bg-rose-50 border-2 border-rose-500 text-rose-900 font-bold shadow-sm";
+                    } else {
+                        baseClass += "bg-slate-50 border-slate-200 text-slate-400 opacity-60 cursor-not-allowed";
+                    }
+                }
+
+                btn.className = baseClass;
+                
+                let iconHTML = '';
+                if (userAnswer !== null) {
+                    if (optIdx === q.correct) {
+                        iconHTML = `<span class="text-emerald-600 font-bold text-base">✓</span>`;
+                    } else if (optIdx === userAnswer) {
+                        iconHTML = `<span class="text-rose-600 font-bold text-base">✕</span>`;
+                    }
+                }
+
+                btn.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs flex items-center justify-center font-bold shrink-0">${optionPrefixes[optIdx]}</span>
+                        <span>${optText}</span>
+                    </div>
+                    ${iconHTML}
+                `;
+
+                container.appendChild(btn);
+            });
+
+            // Instant Feedback Rationale Box
+            const feedbackBox = document.getElementById('feedback-box');
+            if (userAnswer !== null) {
+                const isCorrect = userAnswer === q.correct;
+                feedbackBox.classList.remove('hidden');
+
+                if (isCorrect) {
+                    feedbackBox.className = "mt-6 p-4 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 text-sm space-y-1.5";
+                    feedbackBox.innerHTML = `
+                        <div class="font-bold text-emerald-900 flex items-center space-x-1.5 text-base">
+                            <span>✓ Jawaban Kamu Benar!</span>
+                        </div>
+                        <div class="text-xs text-emerald-800 leading-relaxed"><strong>Pembahasan:</strong> ${q.explanation}</div>
+                    `;
+                } else {
+                    feedbackBox.className = "mt-6 p-4 rounded-xl border bg-rose-50 border-rose-200 text-rose-900 text-sm space-y-1.5";
+                    feedbackBox.innerHTML = `
+                        <div class="font-bold text-rose-900 flex items-center space-x-1.5 text-base">
+                            <span>✕ Jawaban Kurang Tepat</span>
+                        </div>
+                        <div class="text-xs text-rose-800 leading-relaxed"><strong>Pembahasan Lengkap:</strong> ${q.explanation}</div>
+                    `;
+                }
+            } else {
+                feedbackBox.classList.add('hidden');
+            }
+
+            // Prev / Next button states
+            document.getElementById('prev-btn').disabled = idx === 0;
+            document.getElementById('prev-btn').style.opacity = idx === 0 ? "0.5" : "1";
+
+            document.getElementById('next-btn').disabled = idx === 39;
+            document.getElementById('next-btn').style.opacity = idx === 39 ? "0.5" : "1";
+
+            renderMath();
+        }
+
+        // Select Option
+        function selectOption(optIdx) {
+            const idx = quizState.currentIndex;
+            if (quizState.answers[idx] !== null) return; // Lock answer once picked
+
+            quizState.answers[idx] = optIdx;
+            saveState();
+            renderAll();
+        }
+
+        // Toggle Flag Current Question
+        function toggleFlagCurrentQuestion() {
+            const idx = quizState.currentIndex;
+            quizState.flags[idx] = !quizState.flags[idx];
+            saveState();
+            renderAll();
+        }
+
+        // Navigate Question (Prev/Next)
+        function navigateQuestion(delta) {
+            const newIdx = quizState.currentIndex + delta;
+            if (newIdx >= 0 && newIdx < 40) {
+                quizState.currentIndex = newIdx;
+                saveState();
+                renderAll();
+            }
+        }
+
+        // Jump directly to Question
+        function jumpToQuestion(idx) {
+            if (idx >= 0 && idx < 40) {
+                quizState.currentIndex = idx;
+                saveState();
+                renderAll();
+            }
+        }
+
+        // Render Grid Buttons & Statistics
+        function renderGrid() {
+            const grid = document.getElementById('nav-grid');
+            grid.innerHTML = '';
+
+            const filter = document.getElementById('grid-filter').value;
+            let correctCount = 0;
+            let incorrectCount = 0;
+            let answeredCount = 0;
+
+            quizQuestions.forEach((q, idx) => {
+                const ans = quizState.answers[idx];
+                const flag = quizState.flags[idx];
+
+                if (ans !== null) {
+                    answeredCount++;
+                    if (ans === q.correct) correctCount++;
+                    else incorrectCount++;
+                }
+
+                // Apply filter
+                let show = true;
+                if (filter === 'unanswered' && ans !== null) show = false;
+                if (filter === 'flagged' && !flag) show = false;
+
+                if (!show) return;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => jumpToQuestion(idx);
+
+                let btnClass = "relative h-10 rounded-xl text-xs font-bold transition flex items-center justify-center border ";
+
+                if (idx === quizState.currentIndex) {
+                    btnClass += "ring-2 ring-indigo-600 ring-offset-2 ";
+                }
+
+                if (ans === null) {
+                    btnClass += "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200";
+                } else if (ans === q.correct) {
+                    btnClass += "bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600";
+                } else {
+                    btnClass += "bg-rose-500 text-white border-rose-600 hover:bg-rose-600";
+                }
+
+                btn.className = btnClass;
+                
+                let flagDot = flag ? `<span class="absolute -top-1 -right-1 w-3 h-3 bg-amber-400 border-2 border-white rounded-full"></span>` : '';
+                btn.innerHTML = `<span>${idx + 1}</span>${flagDot}`;
+
+                grid.appendChild(btn);
+            });
+
+            // Update Statistics Card
+            document.getElementById('stat-correct').innerText = correctCount;
+            document.getElementById('stat-incorrect').innerText = incorrectCount;
+            document.getElementById('stat-unanswered').innerText = 40 - answeredCount;
+
+            const percentage = Math.round((correctCount / 40) * 100);
+            document.getElementById('score-percentage').innerText = `${percentage}%`;
+
+            // Update Header progress
+            document.getElementById('header-progress-text').innerText = `${answeredCount} / 40`;
+            const progressBar = document.getElementById('global-progress-bar');
+            progressBar.style.width = `${(answeredCount / 40) * 100}%`;
+        }
+
+        // Render Everything
+        function renderAll() {
+            renderQuestion();
+            renderGrid();
+        }
+
+        // Initialize App
+        window.onload = function() {
+            loadState();
+            renderAll();
+            setTimeout(renderMath, 150);
+        };
+    </script>
+</body>
+</html>
